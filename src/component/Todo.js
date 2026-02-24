@@ -8,44 +8,33 @@ import EditIcon from "@mui/icons-material/Edit";
 import { useContext, useState } from "react";
 import { TodosContext } from "../contexts/TodosContext";
 import DialogTitle from "@mui/material/DialogTitle";
-import DialogContentText from "@mui/material/DialogContentText";
 import DialogContent from "@mui/material/DialogContent";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import TextField from "@mui/material/TextField";
+import { useToast } from "../contexts/ToastContext";
 
-export default function Todo({ todo, handleCheckClick }) {
+export default function Todo({ todo, handleCheckClick, showDelete }) {
   const { todos, setTodos } = useContext(TodosContext);
-  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [openUpdateDialog, setOpenUpdateDialog] = useState(false);
   const [updatedTodo, setUpdatedTodo] = useState({
     task: todo.task,
     details: todo.details,
   });
 
+  const { showHideToast } = useToast();
+
   const handleDeleteClick = () => {
-    setOpenDeleteDialog(true);
+    showDelete(todo);
   };
 
   const handleUpdateClick = () => {
     setOpenUpdateDialog(true);
   };
 
-  const handleDeleteDialogClose = () => {
-    setOpenDeleteDialog(false);
-  };
-
   const handleUpdateClose = () => {
     setOpenUpdateDialog(false);
-  };
-
-  const handleDeleteConfirm = () => {
-    const updatedTodos = todos.filter((t) => {
-      return t.id !== todo.id;
-    });
-    setTodos(updatedTodos);
-    localStorage.setItem("todos", JSON.stringify(updatedTodos));
   };
 
   const handleUpdateConfirm = () => {
@@ -57,6 +46,7 @@ export default function Todo({ todo, handleCheckClick }) {
     setTodos(updatedTodos);
     localStorage.setItem("todos", JSON.stringify(updatedTodos));
     setOpenUpdateDialog(false);
+    showHideToast("تم التعديل بنجاح");
   };
 
   function handleCheckClick() {
@@ -69,31 +59,12 @@ export default function Todo({ todo, handleCheckClick }) {
 
     setTodos(updatedTodos);
     localStorage.setItem("todos", JSON.stringify(updatedTodos));
+    showHideToast("تم التعديل بنجاح");
   }
 
   return (
     <>
-      <Dialog
-        style={{ direction: "rtl" }}
-        onClick={handleDeleteDialogClose}
-        open={openDeleteDialog}
-        aria-labelledby="alert-dialog-title"
-        aria-describedby="alert-dialog-description"
-      >
-        <DialogTitle id="alert-dialog-title"></DialogTitle>
-        <DialogContent>
-          <DialogContentText id="alert-dialog-description">
-            هل أنت متأكد من حذف المهمة ؟
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button>لا</Button>
-          <Button onClick={handleDeleteConfirm} autoFocus>
-            نعم متأكد
-          </Button>
-        </DialogActions>
-      </Dialog>
-
+      {/* Update Dialog*/}
       <Dialog
         style={{ direction: "rtl" }}
         onClose={handleUpdateClose}
@@ -140,6 +111,7 @@ export default function Todo({ todo, handleCheckClick }) {
           </Button>
         </DialogActions>
       </Dialog>
+      {/*====== Update Dialog =====*/}
 
       <Card
         sx={{
